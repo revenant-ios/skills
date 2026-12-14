@@ -1,11 +1,6 @@
----
-paths:
-  - "**/*.m"
-  - "**/*.mm"
-  - "**/*.h"
----
-
 # Objective-C on old iOS
+
+The rules of the `app-objc` skill (OBJC-1 to OBJC-7). Read them with its `SKILL.md`, before the steps they govern.
 
 ### OBJC-1 — ARC on compile and on link
 

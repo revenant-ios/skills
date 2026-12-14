@@ -1,6 +1,8 @@
 # The user's own Cydia repository
 
-A Cydia repository is a directory served over HTTP: the `.deb` files, an index (`Packages`, compressed twice), a `Release` file with the index's checksums, and optional pages and icons. Nothing runs on the server. Build the directory on the user's machine; publishing it leaves the machine, so do it only when the user says so (PKG-9 (../../../rules/package.md)).
+Supplements [`docs/reference/toolchain/packages.md`](https://github.com/revenant-ios/revenant/blob/main/docs/reference/toolchain/packages.md), which is authoritative; where they disagree, that doc is right and this skill is a bug.
+
+A Cydia repository is a directory served over HTTP: the `.deb` files, an index (`Packages`, compressed twice), a `Release` file with the index's checksums, and optional pages and icons. Nothing runs on the server. Build the directory on the user's machine; publish it only as PKG-9 (../rules.md) allows.
 
 Ask the user for the base URL the repository is served from, if `PROJECT.md` does not name it: the control file's links depend on it.
 
@@ -16,7 +18,7 @@ Depiction: <base URL>depictions/<package>.html
 Icon: <base URL>icons/<package>.png
 ```
 
-Never `Version` or `Installed-Size` (PKG-1 (../../../rules/package.md)). Write the package again with `xmake deb -y -v <app target>`, and check the fields with `dpkg-deb -f build/<Package>_<Version>_iphoneos-arm.deb Name Depiction Icon Depends`.
+Leave out `Version` and `Installed-Size` (PKG-1 (../rules.md)). Write the package again with `xmake deb -y -v <app target>`, and check the fields with `dpkg-deb -f build/<Package>_<Version>_iphoneos-arm.deb Name Depiction Icon Depends`.
 
 ## 2. The directory
 
@@ -33,13 +35,13 @@ Keep the repository in its own directory, outside the project. Record its path i
 
 ## 3. Copy every package of the version
 
-Copy into `debs/` each `.deb` the build named for this version: the app's and every dependency's. Copy by the names the log printed, never `build/*.deb`, which also holds older versions and probes.
+Copy into `debs/` each `.deb` the build named for this version: the app's and every dependency's. Copy by the names the log printed (PKG-8 (../rules.md)).
 
 ```
 cp build/<Package>_<Version>_iphoneos-arm.deb build/org.revenant.backports_<version>_iphoneos-arm.deb <repo>/debs/
 ```
 
-Never delete a `.deb` that is published: devices that installed it may still ask for it (PKG-8 (../../../rules/package.md)).
+Keep every published `.deb`: devices that installed it may still ask for it (PKG-8 (../rules.md)).
 
 ## 4. The index
 
@@ -88,7 +90,7 @@ Then regenerate `Release` after every change to the index. Debian's `apt-ftparch
   done; } > Release
 ```
 
-Regenerate `Packages` and then `Release`, always in that order (PKG-7 (../../../rules/package.md)).
+Regenerate `Packages`, then `Release` (PKG-7 (../rules.md)).
 
 ## 6. Depiction and icons
 
@@ -105,11 +107,11 @@ for f in Release Packages Packages.gz Packages.bz2 CydiaIcon.png $(grep '^Filena
 done
 ```
 
-Every line must print `200`. Stop the server afterwards: stop the process you started (BUILD-7 (../../../rules/build.md)).
+Every line must print `200`. Stop the server afterwards: stop the process you started (BUILD-7 (../../app-build/rules.md)).
 
 ## 8. Host it
 
-Any static host serves the directory unchanged. For GitHub Pages, publish the directory as the site root and add an empty `.nojekyll` file so that every file is served as it is. Ask the user before the first push or upload, and before each later one.
+Any static host serves the directory unchanged. For GitHub Pages, publish the directory as the site root and add an empty `.nojekyll` file so that every file is served as it is. Ask the user before each upload (PKG-9 (../rules.md)).
 
 Whether the device accepts the host's certificate cannot be checked from the Mac. Confirm on a device: add the source in Cydia, and ask the user what Cydia shows. If HTTPS is refused, tell the user which host failed.
 

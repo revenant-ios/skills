@@ -1,5 +1,7 @@
 # Self-review: no crutches
 
+The rules of the `app-review` skill (REVIEW-1 to REVIEW-9). Read them with its `SKILL.md`, before the steps they govern.
+
 ### REVIEW-1 — Review the whole step
 
 Before a step's evidence is recorded, the agent MUST review everything the step changed, not only the last edit.
@@ -27,6 +29,10 @@ Evidence recorded in `PROJECT.md` MUST be copied from the output of a command ru
 ### REVIEW-7 — Apple's material stays outside
 
 The review MUST check that no firmware, SDK header, framework or Apple artwork is in the project, as IOS-9 says.
+
+### REVIEW-9 — No copies in place of a build
+
+A file the build produces MUST NOT be copied into the project in its place, such as a prebuilt binary, a library from another project or a plist from elsewhere. Code or files taken from these skills or from another app MUST NOT be pasted into the project; the project is written for this app.
 
 ### REVIEW-8 — Report the result
 

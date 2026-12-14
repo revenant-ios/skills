@@ -1,5 +1,7 @@
 # The user's device
 
+The rules of the `app-device` skill (DEV-1 to DEV-11). Read them with its `SKILL.md`, before the steps they govern.
+
 ### DEV-1 — Only when the user says so
 
 The agent MUST NOT connect to a device, or change anything on it, before the user says the device is connected and that the agent may use it.
@@ -39,3 +41,7 @@ A folder the app writes MUST be created by the `mobile` user, because the app ru
 ### DEV-10 — The user launches the app
 
 The toolchain has no launch command for the device. The app MUST be opened by the user from its icon, and the agent MUST say what the user should see.
+
+### DEV-11 — The user sets the passwords
+
+The agent MUST NOT choose or type the root or `mobile` password of the device. The user sets them on the device, and the agent uses only the value the user placed in `device.env`.

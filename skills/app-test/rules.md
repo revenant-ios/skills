@@ -1,5 +1,7 @@
 # Tests and checks on the release
 
+The rules of the `app-test` skill (TEST-1 to TEST-10). Read them with its `SKILL.md`, before the steps they govern.
+
 ### TEST-1 — Host tests prove logic only
 
 A test run on the Mac MUST be reported as proof of the logic only. Why: the Mac's Foundation and compiler are not the release's libraries.
@@ -10,7 +12,7 @@ Code that calls UIKit, Foundation or another system library MUST be checked by a
 
 ### TEST-3 — Probe shape
 
-A probe MUST print one line per expectation, flush after each line, and end with a count of failures that it returns as its exit status. A crash MUST count as a failure.
+A probe MUST print one line per expectation, flush after each line, and end with a count of failures that it returns as its exit status. A crash MUST count as a failure. Where the environment cannot answer, the check MUST print `skip` with the reason, never `ok`.
 
 ### TEST-4 — Negative control
 
@@ -35,3 +37,7 @@ A screenshot MUST NOT be the only evidence of a visual result: the agent MUST de
 ### TEST-9 — Test code is removed
 
 A probe or test app MUST be uninstalled from the device and its data removed when its check is done, as DEV-8 says.
+
+### TEST-10 — Checks call the app's code
+
+A check MUST exercise the app's own code: it is compiled from the same sources, or linked from the same static library. Its code MUST NOT be a copy of the code under test.

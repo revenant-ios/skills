@@ -1,9 +1,6 @@
----
-paths:
-  - "**/*.swift"
----
-
 # Swift on old iOS
+
+The rules of the `app-swift` skill (SWIFT-1 to SWIFT-8). Read them with its `SKILL.md`, before the steps they govern.
 
 ### SWIFT-1 — One standard library
 
@@ -32,3 +29,7 @@ Combine MUST come from `revenant@combine`, and a target that imports Combine MUS
 ### SWIFT-7 — SwiftUI
 
 The app MUST NOT claim SwiftUI for a target outside the revenant checkout: that route is not verified for iOS.
+
+### SWIFT-8 — One runtime per process
+
+Every package loaded into one process MUST link the same Swift runtime. Two runtimes in one process stop the app at launch.

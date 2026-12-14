@@ -1,8 +1,46 @@
-# iOS: releases, APIs and the device's own libraries
+# Build and the iOS releases
+
+The rules of the `app-build` skill (BUILD-1 to BUILD-9 and IOS-1 to IOS-10). Read them with its `SKILL.md`, before the steps they govern.
+
+### BUILD-1 — Unattended runs
+
+Every `xmake` command run by an agent or a script MUST pass `-y` and read stdin from `/dev/null`, and MUST write its output to a log under `.logs/` that is read in full.
+
+### BUILD-2 — What green means
+
+A build is green only when its log holds the xmake line `build ok` and the line `imports:` that the import check prints. The log MUST be read with `-v`, because xmake shows only the first warning without it.
+
+### BUILD-3 — Pin a released version
+
+The project MUST pin the toolchain to a released version of the addon (`add_addons("revenant vX")`) and to the repository commit that version names. The project MUST NOT pin `main` or `latest`. Why: a branch is resolved once against xmake's own clone and is not pulled again.
+
+### BUILD-4 — Lock files
+
+The project MUST commit `xmake.lua`, `xmake-requires.lock` and `xmake-addons.lock`, and MUST keep `build/` and `.xmake/` out of git.
+
+### BUILD-5 — The addon in use
+
+Before a build, the project MUST check that the addon xmake uses is the one `xmake-addons.lock` names. If the lock names another version, the build does not use the pinned toolchain: the agent MUST stop and tell the user, and MUST NOT edit the lock by hand.
+
+### BUILD-6 — No second package cache
+
+The agent MUST NOT run `xmake require --force`, MUST NOT delete anything under the shared package folder, and MUST NOT set a private `XMAKE_GLOBALDIR`. Why: the first build of each package is a source build, and a private folder repeats all of them.
+
+### BUILD-7 — Long first builds
+
+A first configure or build MUST run to its end: the compiler of the toolchain is built from source once, and the agent MUST NOT stop it because the log is quiet. Before stopping any build, the agent MUST check the compiler processes with `pgrep`, and stop only the processes it started.
+
+### BUILD-8 — Device binaries
+
+Every binary that runs on the device MUST be built by a target that names a revenant rule. A binary built with the Mac's `clang` or `cc` dies on the device before its own code runs.
+
+### BUILD-9 — Bundle identity
+
+`Info.plist` MUST carry `CFBundleIdentifier` and `CFBundleExecutable` equal to the target's name, or no `CFBundleExecutable`. The toolchain does not require the identifier, and refuses a mismatched executable name.
 
 ### IOS-1 — The lowest release
 
-The app MUST set `apple_minimum` to the lowest release it runs on, before the include of the toolchain. The toolchain refuses an architecture and release pair that no device runs: armv6 runs up to 4.2.1, armv7 from 3.0, armv7s from 6.0, arm64 from 7.0.
+The app MUST set `apple_minimum` to the lowest release it runs on, before the include of the toolchain. The toolchain refuses an architecture and release pair that no device runs: armv6 runs up to 4.2.1, armv7 from 3.0, armv7s from 6.0, arm64 from 7.0. The app MUST NOT raise `apple_minimum` to make a check pass without the user's decision.
 
 ### IOS-2 — The releases that are checked
 

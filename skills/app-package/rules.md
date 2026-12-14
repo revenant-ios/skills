@@ -1,5 +1,7 @@
 # The Debian package and the Cydia repository
 
+The rules of the `app-package` skill (PKG-1 to PKG-10). Read them with its `SKILL.md`, before the steps they govern.
+
 ### PKG-1 — No version in the control file
 
 The control file MUST NOT carry `Version` or `Installed-Size`; the build writes both, and refuses a control file that carries either. The version MUST come from `set_version` or from the target's `revenant.version`.
@@ -30,7 +32,11 @@ A Cydia repository MUST be indexed with `dpkg-scanpackages -m`, and its `Package
 
 ### PKG-8 — Repository contents
 
-A repository MUST hold every `.deb` the build wrote for the version it publishes, the dependencies included, because no public repository carries the revenant packages. A published `.deb` MUST NOT be deleted.
+A repository MUST hold every `.deb` the build wrote for the version it publishes, the dependencies included, because no public repository carries the revenant packages. Each `.deb` MUST be copied by the name the build printed, never with a wildcard, because the build directory also holds older versions. A published `.deb` MUST NOT be deleted.
+
+### PKG-10 — The build's own packages
+
+A `.deb` shipped or published MUST be the file the build wrote. It MUST NOT be repacked with another tool, because the host's default compression is not the one the packages use.
 
 ### PKG-9 — Publishing needs the user
 

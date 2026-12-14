@@ -1,40 +1,27 @@
 # xmake for an app on revenant
 
-Reference for `app-project`, `app-build` and `app-package`. Rules cited here are in `../../../rules/`.
+Supplements [`docs/guides/getting-started.md`](https://github.com/revenant-ios/revenant/blob/main/docs/guides/getting-started.md), which is authoritative; where they disagree, that doc is right and this skill is a bug.
+
+Reference for `app-project`, `app-build` and `app-package`. Rules cited here are in the `rules.md` of the skill each one links. Rule values and their meanings are in [the rules reference](https://github.com/revenant-ios/revenant/blob/main/docs/reference/toolchain/rules.md), which is not repeated here.
 
 ## Where xmake keeps things
 
 - `xmake.lua` is the project; `build/<plat>/<arch>/<mode>/` holds the output; `.xmake/` holds the configuration. Neither is source.
-- Packages install into a folder shared by every project on the machine. Do not move it (BUILD-6 (../../../rules/build.md)).
+- Packages install into a folder shared by every project on the machine. Do not move it (BUILD-6 (../../app-build/rules.md)).
 - `xmake -P <dir>` from another folder writes `build/` into the folder you are in. Run xmake from the project folder. A project nested in another xmake project needs `xmake -P .` from its own folder.
 
 ## Targets
 
-- A target that runs on the device carries a revenant rule: `revenant::app` (an application), `revenant::daemon` (a command-line program, installed under `/private/var/revenant/libexec`), `revenant::tweak` (a MobileSubstrate dylib), `revenant::library` (a shared library the application bundles), `revenant::check`.
+- Each device target carries its rule (`revenant::app`, `revenant::daemon`, `revenant::tweak`, `revenant::library`, `revenant::check`); the rule table is in the rules reference.
 - Do not also call `set_kind`. A plain binary target has no revenant toolchain and fails on the Command Line Tools' SDK.
 - `set_default(false)` keeps a target out of a bare `xmake`; build it by name: `xmake build -y -v <target>`.
 - `add_deps("<target>")` builds and links another target of the project.
 
-## Rule values
+## Values
 
-| Value | Read by | Meaning |
-| --- | --- | --- |
-| `app.plist-file` | `revenant::app` | the `Info.plist` path |
-| `app.resources` | `revenant::app` | folders copied flat into the bundle, or files |
-| `app.frameworks` | `revenant::app` | shared-library packages copied into `Frameworks/` |
-| `app.url-scheme` | `revenant::app` | one URL scheme, replacing the plist's URL types |
-| `apple.architectures` | any | the slices of a universal app (`add_values`) |
-| `apple.compat` | any | calls renamed to the `apple-compat` shims (`add_values`) |
-| `revenant.control` | any | the Debian control file of the package |
-| `revenant.version` | any | the package version when it differs from `set_version` |
-| `revenant.entitlements` | any | the entitlements plist that `ldid` signs in |
-| `revenant.restart` | any | process names the package's post-install restarts |
-| `revenant.waive.<check>` | any | waives one named check with a reason (IOS-7, IOS-8 (../../../rules/ios.md)) |
-| `revenant.guarded_selectors` | any | selectors that are sent only behind a guard, so the import check stays quiet about them |
-| `swift.module`, `swift.flags` | `revenant::swift` | the module name and compiler flags |
-| `emulate.network`, `emulate.timing` | `xmake emulate` | network mode and time strictness of emulated runs |
+Set the values with `set_values` (one), or `add_values` (several). Their meanings are in the rules reference, with one exception:
 
-Set the values with `set_values` (one), or `add_values` (several).
+- `app.url-scheme`: one URL scheme, replacing the plist's URL types.
 
 ## Architectures and releases
 
@@ -66,7 +53,7 @@ Set the values with `set_values` (one), or `add_values` (several).
 
 - `xmake l -P . <script>.lua` runs a Lua script in the project. A script that calls xmake passes the task first: `xmake where -P DIR <package>`.
 - `import("revenant.<module>")` imports a toolchain module. Modules are not for app code.
-- Use `os.iorunv` or `os.execv` for a program, and check exit statuses; a silent failure is a refusal (REVIEW-3 (../../../rules/review.md)).
+- Use `os.iorunv` or `os.execv` for a program, and check exit statuses; a silent failure is a refusal (REVIEW-3 (../../app-review/rules.md)).
 
 ## Options
 

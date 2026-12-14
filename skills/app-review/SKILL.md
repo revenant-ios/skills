@@ -1,19 +1,19 @@
 ---
 name: app-review
-description: Use when an app step is about to be handed to the user or its evidence recorded in PROJECT.md, to review the step's own changes for crutches such as stubs, disabled checks, silenced errors, private APIs and copied Apple files, and to decide what goes under Limits.
+description: Use when an app step is about to be handed to the user or its evidence recorded in PROJECT.md, to review the step's own changes for crutches such as stubs, disabled checks, silenced errors, private APIs and copied Apple files, and to decide what goes under Limits. Trigger: review, crutch, stub, silenced error, evidence, limits
 ---
 
 # Self-review before handing over
 
-Review every step before its evidence goes into `PROJECT.md`. A finding is fixed, not explained. The requirements are in `../../rules/review.md` and the iOS limits in `../../rules/ios.md`; this skill is the procedure.
+Supplements [`docs/guides/toolchain/checks.md`](https://github.com/revenant-ios/revenant/blob/main/docs/guides/toolchain/checks.md), which is authoritative; where they disagree, that doc is right and this skill is a bug.
+
+Rules: `rules.md` next to this file, ids REVIEW-1 to REVIEW-9. Read it before the steps it governs.
+
+Review every step before its evidence goes into `PROJECT.md`. A finding is fixed, not explained. The requirements are in `rules.md` here and in `../app-build/rules.md`; this skill is the procedure.
 
 ## 1. Collect what the step changed
 
-- The project's files: sources, `xmake.lua`, `Info.plist`, resources, packaging files. If the project is a git repository, read `git diff` against the commit the step began with. Otherwise read every file the step touched.
-- Anything outside the project that the result depends on: a script run by hand, a file copied in.
-- The evidence to record: the log, the verdict line, the `.deb` path.
-
-Review the whole step, not only the last edit: a crutch added early survives otherwise (REVIEW-1 (../../rules/review.md)).
+Read the project's files (sources, `xmake.lua`, `Info.plist`, resources, packaging files): `git diff` against the commit the step began with if the project is a git repository, else every file the step touched. Include anything outside the project the result depends on, such as a script run by hand or a file copied in, and the evidence to record: the log, the verdict line, the `.deb` path. Review the whole step, not only the last edit (REVIEW-1 (rules.md)).
 
 ## 2. Scan
 
@@ -24,41 +24,30 @@ grep -rnE 'TODO|FIXME|XXX|HACK|not implemented|disable-availability-checking|wai
   --exclude-dir=build --exclude-dir=.xmake --exclude-dir=.logs .
 ```
 
-Every hit is read in context and judged.
+Read every hit in its context and judge it.
 
 ## 3. Judge each change
 
-For each change, ask: is this the native, correct way, or a way to make it look done? The table lists what counts as a crutch.
+For each change, ask whether it is the native way or a way to make it look done. Check for each of these, and fix what matches:
 
-| Look for | A crutch when | Native when |
-| --- | --- | --- |
-| literal values (sizes, offsets, colours, versions) | they stand in for something the system provides or the app can measure | a design decision, or read at run time |
-| `nil`, `NO`, `0`, an empty body | they replace behaviour the app was asked to have | they are the true answer for that case |
-| a branch on one device, one release or one test input | it makes one case pass | the behaviour really differs, and a runtime test decides it (IOS-6 (../../rules/ios.md)) |
-| private classes, selectors, ivars, swizzling | a public API or a backport does the job | no public way exists, the user agreed, and it is under Limits (REVIEW-4 (../../rules/review.md)) |
-| a waiver of a check | it was added to make a build green | IOS-7 and IOS-8 (../../rules/ios.md) hold, with the reason written |
-| `-w`, `-Wno-`, `|| true`, an empty `catch`, an ignored error | always | never (REVIEW-3 (../../rules/review.md)) |
-| `-fobjc-arc` on compile but not on link | always (OBJC-1 (../../rules/objc.md)) | both flags present |
-| a file copied in place of a build step | always | the build produces it |
-| code or files taken from these skills or from another app | always: write this app's own | a single line a skill gives for a step, used as written |
-| evidence that no command in this step produced | always (REVIEW-6 (../../rules/review.md)) | the recorded line is in the output of a command you ran |
-| anything of Apple's in the project | always (IOS-9 (../../rules/ios.md)) | never |
+- stand-ins for behaviour, hard-coded answers, empty bodies, branches for one case: REVIEW-2 (rules.md);
+- silenced warnings, errors or checks: REVIEW-3 (rules.md);
+- private API where a public one or a backport exists: REVIEW-4 (rules.md);
+- a waiver added to turn a build green: IOS-7 and IOS-8 (../app-build/rules.md);
+- `-fobjc-arc` on the compile without the link: OBJC-1 (../app-objc/rules.md);
+- a file copied in, or code taken from these skills or another app: REVIEW-9 (rules.md);
+- anything of Apple's in the project: IOS-9 (../app-build/rules.md).
 
 ## 4. Fix, re-run, record
 
-1. Fix each finding natively. Then run again everything the step needs: the build (`app-build`), the check on the release (`app-test`), the package (`app-package`). A fix that was not re-run is not a fix (REVIEW-5 (../../rules/review.md)).
-2. Only when the stack truly cannot do it natively, stop: say what is missing, on which release or device, what was measured, and what would remove the limit. Write the same under `## Limits` in `PROJECT.md`. Do not ship the workaround without the user's decision. Difficulty is not a reason.
-3. Copy the evidence lines from the output of the commands you ran, never from memory (REVIEW-6 (../../rules/review.md)).
+1. Fix each finding natively, then run again what the step needs: the build (`app-build`), the check on the release (`app-test`), the package (`app-package`) (REVIEW-5 (rules.md)).
+2. Only when the stack truly cannot do it natively, stop and say what is missing, on which release or device, what was measured, and what would remove the limit. Write the same under `## Limits` in `PROJECT.md`. Do not ship a workaround without the user's decision.
+3. Copy the evidence lines from the output of the commands you ran (REVIEW-6 (rules.md)).
 
 ## 5. Report
 
-Say one of two things:
-
-- `Self-review: clean`, with each finding fixed listed in one line; or
-- `Self-review: limits left`, with each entry under `## Limits` first (REVIEW-8 (../../rules/review.md)).
+Say either `Self-review: clean`, with each finding fixed listed in one line, or `Self-review: limits left`, with each entry under `## Limits` first (REVIEW-8 (rules.md)).
 
 ## Traps
 
-- Reviewing only the last edit.
-- A green build taken as proof of the behaviour: it proves linking against the release. Only a check on the release proves the behaviour (TEST-2 (../../rules/test.md)).
-- Recording a log line from memory.
+- A green build taken as proof of the behaviour: it proves linking against the release. Only a check on the release proves the behaviour (TEST-2 (../app-test/rules.md)).

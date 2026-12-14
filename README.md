@@ -26,24 +26,28 @@ Then start in an empty directory and describe the app. The first step is an inte
 | 7. Deliver | `app-device`, `app-package` | installed on the user's device, or published in their repository |
 | Any time before a step is recorded | `app-review` | self-review: clean, or limits written down |
 
-Each skill is a procedure. The requirements it follows are in [`rules/`](rules/README.md), and each skill cites them by id.
+Each skill is a procedure. The requirements it follows are in its `rules.md`, and each skill cites them by id.
 
 ## Rules
 
-`rules/` holds the requirements, one file per area, each article with an id such as `IOS-2`. The skills cite these ids and link the files.
+Each skill owns a `rules.md` with the requirements of its area. Each article has an id, `AREA-n`, and the skills cite the ids and link the file. The rules travel with the plugin: installing it is enough, nothing is copied.
 
-To apply the rules in your own project, copy `rules/` into the project's `.claude/rules/`:
+Keywords follow RFC 2119. Ids are never reused.
 
-```
-mkdir -p .claude/rules && cp -r <plugin folder>/rules/* .claude/rules/
-```
-
-Claude Code loads each rule file from `.claude/rules/` on its own. A file without `paths:` front matter is loaded at the start of every session, with the same priority as `CLAUDE.md`. A file with `paths:` is loaded when Claude reads a file that matches one of its patterns. The objective-C rules and the Swift rules have `paths:` and load only for their sources. The plugin itself does not load `rules/`: a plugin has no rules component, so the copy is the way the rules reach a project.
+| Prefix | Skill |
+| --- | --- |
+| `IOS`, `BUILD` | `app-build` |
+| `OBJC` | `app-objc` |
+| `SWIFT` | `app-swift` |
+| `TEST` | `app-test` |
+| `DEV` | `app-device` |
+| `PKG` | `app-package` |
+| `REVIEW` | `app-review` |
 
 ## Requirements of the platform
 
 - A Mac for building. The emulator runs on macOS arm64 only.
-- The toolchain's first configure downloads the toolchain's packages and the firmware of each pinned release from Apple's servers. Nothing of Apple's is stored in a project.
+- The toolchain's first configure downloads the toolchain's packages and the firmware of each pinned release from Apple's servers. Nothing of Apple's is kept in a project.
 - A real jailbroken device is needed for anything the emulator does not cover: keyboard, camera, location, radio, audio.
 
 ## Licence

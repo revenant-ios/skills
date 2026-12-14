@@ -1,0 +1,7 @@
+{
+  "name": "revenant",
+  "description": "Skills for building apps for old iOS devices (iPhone 3GS to 4S, iPad 1 and 2, iPod touch; armv7) with revenant's toolchain and xmake",
+  "version": "0.1.0",
+  "license": "MIT",
+  "repository": "https://github.com/revenant-ios/skills"
+}

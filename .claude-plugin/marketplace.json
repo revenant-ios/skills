@@ -1,0 +1,15 @@
+{
+  "name": "revenant-ios",
+  "description": "Claude Code skills for building apps for old iOS with revenant",
+  "owner": {
+    "name": "revenant-ios"
+  },
+  "plugins": [
+    {
+      "name": "revenant",
+      "source": "./",
+      "description": "Skills for building apps for old iOS devices with revenant's toolchain and xmake",
+      "version": "0.1.0"
+    }
+  ]
+}

@@ -7,9 +7,7 @@ description: Use when proving that an app's code works on the old iOS releases i
 
 Supplements [`docs/guides/toolchain/checks.md`](https://github.com/revenant-ios/revenant/blob/main/docs/guides/toolchain/checks.md), which is authoritative; where they disagree, that doc is right and this skill is a bug.
 
-Rules: `rules.md` next to this file, ids TEST-1 to TEST-10. Read it before the steps it governs.
-
-A build that links proves the imports resolve. It does not prove the code works on the release. A check does: a small program that exercises one piece of the app on the chosen release, prints one line per expectation, and exits with the number of failures. Rules cited below are in `rules.md` here or in the linked skill's `rules.md`.
+A build that links proves the imports resolve. It does not prove the code works on the release. A check does: a small program that exercises one piece of the app on the chosen release, prints one line per expectation, and exits with the number of failures. 
 
 Read `PROJECT.md` first: the releases to check, the devices, the backports, and the probes already recorded.
 
@@ -23,11 +21,11 @@ Read `PROJECT.md` first: the releases to check, the devices, the backports, and 
 
 A probe needs no running application: use it for Foundation, data, parsing, networking code, backports of non-UI APIs and availability guards. A test app is needed for anything that needs a running `UIApplication`.
 
-Each check exercises the app's own code, compiled from the same sources or linked from the same static library (TEST-10 (rules.md)).
+Each check exercises the app's own code, compiled from the same sources or linked from the same static library (TEST-10).
 
 ## 2. Decide the expectations first
 
-Before running anything, write each expectation down: each newer API and how it is reached (backport, guard, or the older API), the answer each backport must give, and the persistence, formatting and parsing of what a server sends. The expected value comes from outside the code: the documentation, another release, or a recorded server answer (TEST-5 (rules.md)).
+Before running anything, write each expectation down: each newer API and how it is reached (backport, guard, or the older API), the answer each backport must give, and the persistence, formatting and parsing of what a server sends. The expected value comes from outside the code: the documentation, another release, or a recorded server answer (TEST-5).
 
 ## 3. The probe target
 
@@ -43,9 +41,9 @@ target("probe-parse")
     set_values("revenant.control", "packaging/probe-parse-control")
 ```
 
-The control file names the probe as its own package, so `xmake deb` of the app never includes it; its fields follow PKG-1 (../app-package/rules.md).
+The control file names the probe as its own package, so `xmake deb` of the app never includes it; its fields follow PKG-1 (app-package).
 
-Write the program so that it prints `ok <name>` or `FAIL <name>: <what was seen>` on standard output, flushed after each line; prints `skip <name>: <reason>` where the environment cannot answer; installs an uncaught-exception handler that prints a `FAIL` line and flushes; and ends with `checks=<N> failures=<M>` as its last line, returning `M` (TEST-3 (rules.md)).
+Write the program so that it prints `ok <name>` or `FAIL <name>: <what was seen>` on standard output, flushed after each line; prints `skip <name>: <reason>` where the environment cannot answer; installs an uncaught-exception handler that prints a `FAIL` line and flushes; and ends with `checks=<N> failures=<M>` as its last line, returning `M` (TEST-3).
 
 Expect `build ok` and an `imports:` line in the probe's build log (`app-build`).
 
@@ -69,9 +67,9 @@ xmake emulate run /private/var/revenant/libexec/probe-parse > .logs/probe-6.1.3.
 | `crash(signal N)` | read the frames: `xmake emulate debug /private/var/revenant/libexec/<probe>` |
 | `boot-blocked(...)` | the emulated system never ran the probe; not the probe's failure |
 
-The releases the emulator boots are the pinned armv7 firmware of IOS-2 (../app-build/rules.md); any other release needs a device.
+The releases the emulator boots are the pinned armv7 firmware of IOS-2 (app-build); any other release needs a device.
 
-Run each probe on every release the app claims that the emulator boots. Record the verdict line copied from the log (REVIEW-6 (../app-review/rules.md)).
+Run each probe on every release the app claims that the emulator boots. Record the verdict line copied from the log (REVIEW-6 (app-review)).
 
 ## 5. The test app
 
@@ -85,15 +83,15 @@ xmake emulate log FAIL                    # the run's output, filtered
 xmake emulate shot .logs/launch.png       # the last frame
 ```
 
-`launch` installs the app and has SpringBoard start it. Steps are in points: `tap X Y`, `drag X1 Y1 X2 Y2`, `home`, `until-exit`. The emulator cannot show the keyboard, the camera, location, the cellular radio or audio; those need the device (DEV-10 (../app-device/rules.md)).
+`launch` installs the app and has SpringBoard start it. Steps are in points: `tap X Y`, `drag X1 Y1 X2 Y2`, `home`, `until-exit`. The emulator cannot show the keyboard, the camera, location, the cellular radio or audio; those need the device (DEV-10 (app-device)).
 
 ## 6. The negative control
 
-For each probe, run once with one expectation made wrong, for example through an argument that flips one check. That run must print `FAIL` for that expectation, end with `failures=1`, and the verdict must be `fail(exit 1)` (TEST-4 (rules.md)). For an availability guard, the control is the lowest release itself: the guarded API must be absent there and the guard's `else` branch must run.
+For each probe, run once with one expectation made wrong, for example through an argument that flips one check. That run must print `FAIL` for that expectation, end with `failures=1`, and the verdict must be `fail(exit 1)` (TEST-4). For an availability guard, the control is the lowest release itself: the guarded API must be absent there and the guard's `else` branch must run.
 
 ## 7. Waiting
 
-Waiting follows OBJC-6 (../app-objc/rules.md) and TEST-6 (rules.md): wait off the main thread on a semaphore with a timeout, and count a timeout as `FAIL`.
+Waiting follows OBJC-6 (app-objc) and TEST-6 (app-test): wait off the main thread on a semaphore with a timeout, and count a timeout as `FAIL`.
 
 ## 8. Host tests
 
@@ -109,11 +107,11 @@ target("logic-host-test")
     add_tests("default")
 ```
 
-`xmake test -y -v logic-host-test/default > .logs/test.log 2>&1` runs it. Report the result as host-only (TEST-1 (rules.md)). Do not declare `add_tests` on a device target: `xmake test` would try to run it on the Mac.
+`xmake test -y -v logic-host-test/default > .logs/test.log 2>&1` runs it. Report the result as host-only (TEST-1). Do not declare `add_tests` on a device target: `xmake test` would try to run it on the Mac.
 
 ## 9. Screenshots
 
-A screenshot is not a check by itself. Say what was judged by eye, and enlarge it as TEST-8 (rules.md) says. Look at the text clipping, the overlap of views and the fill colours.
+A screenshot is not a check by itself. Say what was judged by eye, and enlarge it as TEST-8 (app-test) says. Look at the text clipping, the overlap of views and the fill colours.
 
 ## 10. Record
 
@@ -122,6 +120,48 @@ In `PROJECT.md`, `## Progress`: each probe's verdict per release, the negative c
 ## Traps
 
 - A green host test reported as proof of the release (TEST-1).
-- A probe built with the Mac's `clang` (BUILD-8 (../app-build/rules.md)).
+- A probe built with the Mac's `clang` (BUILD-8 (app-build)).
 - An expectation copied from the first run's output (TEST-5).
 - A `boot-blocked` verdict counted as a failed probe.
+
+## Rules
+
+### TEST-1 — Host tests prove logic only
+
+A test run on the Mac MUST be reported as proof of the logic only. Why: the Mac's Foundation and compiler are not the release's libraries.
+
+### TEST-2 — Release code is checked on the release
+
+Code that calls UIKit, Foundation or another system library MUST be checked by a probe run on each release the app claims, on an emulator or a device. A build that links is not such a check.
+
+### TEST-3 — Probe shape
+
+A probe MUST print one line per expectation, flush after each line, and end with a count of failures that it returns as its exit status. A crash MUST count as a failure. Where the environment cannot answer, the check MUST print `skip` with the reason, never `ok`.
+
+### TEST-4 — Negative control
+
+Each probe MUST be run once with one expectation made wrong, and that run MUST fail. A check that has never failed is not evidence.
+
+### TEST-5 — Expected values
+
+An expected value MUST come from outside the code under test: the documentation, the behaviour of another release, or a recorded server answer. A value copied from the first run is not an expectation.
+
+### TEST-6 — Waiting
+
+Code MUST NOT wait on the main queue from the main thread, and MUST NOT spin a run loop on a thread without sources. A wait off the main thread MUST have a timeout, and a timeout MUST count as a failure.
+
+### TEST-7 — Emulator verdicts
+
+A run on the emulator MUST be reported with its verdict, and only `pass` (exit status 0) counts as a pass. A `boot-blocked` verdict MUST NOT be counted against the probe, and the release MUST be one whose firmware the project requires.
+
+### TEST-8 — Screenshots
+
+A screenshot MUST NOT be the only evidence of a visual result: the agent MUST describe what it checked and say which part was judged by eye. An image MUST be enlarged with nearest-neighbour scaling only.
+
+### TEST-9 — Test code is removed
+
+A probe or test app MUST be uninstalled from the device and its data removed when its check is done, as DEV-8 (app-device) says.
+
+### TEST-10 — Checks call the app's code
+
+A check MUST exercise the app's own code: it is compiled from the same sources, or linked from the same static library. Its code MUST NOT be a copy of the code under test.

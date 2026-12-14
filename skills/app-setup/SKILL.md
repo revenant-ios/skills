@@ -7,8 +7,6 @@ description: Use when preparing a Mac to build an app for old iOS with revenant,
 
 Supplements [`docs/guides/getting-started.md`](https://github.com/revenant-ios/revenant/blob/main/docs/guides/getting-started.md), which is authoritative; where they disagree, that doc is right and this skill is a bug.
 
-Rules: the ids cited here are in `../app-build/rules.md`. Read it before the steps it governs.
-
 Prerequisites: the project has an `xmake.lua` with the pin from `app-project`. Create `.logs/` in the project; every long command writes there.
 
 ## 1. Check the host
@@ -34,7 +32,7 @@ dpkg-deb --version | head -1
 
 ## 3. Tell the user what the first configure downloads
 
-Before the configure, say what it fetches and wait for a yes: the toolchain packages, the iPhoneOS SDK 26.2, and the firmware of each pinned release. The firmware is an Apple IPSW from Apple's servers, checked by its sha256, under Apple's firmware licence. The project keeps none of it (IOS-9 (../app-build/rules.md)).
+Before the configure, say what it fetches and wait for a yes: the toolchain packages, the iPhoneOS SDK 26.2, and the firmware of each pinned release. The firmware is an Apple IPSW from Apple's servers, checked by its sha256, under Apple's firmware licence. The project keeps none of it (IOS-9 (app-build)).
 
 ## 4. Configure
 
@@ -53,7 +51,7 @@ grep -n 'firmware' .logs/configure.log | tail -3
 
 ## 5. Read which firmware is required
 
-The import check reads the release's libraries from the firmware package that configure installed. The armv7 pins are iOS 6.0 and 6.1.3 (IOS-2 (../app-build/rules.md)). A minimum above 6.1.3 for armv7 has no pinned firmware, so the import check cannot run. Tell the user; the decision is theirs (IOS-2 (../app-build/rules.md)).
+The import check reads the release's libraries from the firmware package that configure installed. The armv7 pins are iOS 6.0 and 6.1.3 (IOS-2 (app-build)). A minimum above 6.1.3 for armv7 has no pinned firmware, so the import check cannot run. Tell the user; the decision is theirs (IOS-2 (app-build)).
 
 ## 6. Record
 
@@ -61,7 +59,7 @@ In `PROJECT.md` under `## Progress`: the xmake version, the addon version the pi
 
 ## Traps
 
-- `xmake` without `-y` in a script waits forever (BUILD-1 (../app-build/rules.md)).
-- Stopping the first configure because the log is quiet: check `pgrep -fl 'clang|ninja|cmake'` first (BUILD-7 (../app-build/rules.md)).
-- `xmake require --force`, deleting packages, or a private `XMAKE_GLOBALDIR`: never (BUILD-6 (../app-build/rules.md)).
-- Homebrew's `clang` or `cc` for a device binary (BUILD-8 (../app-build/rules.md)).
+- `xmake` without `-y` in a script waits forever (BUILD-1 (app-build)).
+- Stopping the first configure because the log is quiet: check `pgrep -fl 'clang|ninja|cmake'` first (BUILD-7 (app-build)).
+- `xmake require --force`, deleting packages, or a private `XMAKE_GLOBALDIR`: never (BUILD-6 (app-build)).
+- Homebrew's `clang` or `cc` for a device binary (BUILD-8 (app-build)).

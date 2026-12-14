@@ -2,12 +2,12 @@
 
 Supplements [`docs/guides/getting-started.md`](https://github.com/revenant-ios/revenant/blob/main/docs/guides/getting-started.md), which is authoritative; where they disagree, that doc is right and this skill is a bug.
 
-Reference for `app-project`, `app-build` and `app-package`. Rules cited here are in the `rules.md` of the skill each one links. Rule values and their meanings are in [the rules reference](https://github.com/revenant-ios/revenant/blob/main/docs/reference/toolchain/rules.md), which is not repeated here.
+Reference for `app-project`, `app-build` and `app-package`. Rule values and their meanings are in [the rules reference](https://github.com/revenant-ios/revenant/blob/main/docs/reference/toolchain/rules.md), which is not repeated here.
 
 ## Where xmake keeps things
 
 - `xmake.lua` is the project; `build/<plat>/<arch>/<mode>/` holds the output; `.xmake/` holds the configuration. Neither is source.
-- Packages install into a folder shared by every project on the machine. Do not move it (BUILD-6 (../../app-build/rules.md)).
+- Packages install into a folder shared by every project on the machine. Do not move it (BUILD-6 (app-build)).
 - `xmake -P <dir>` from another folder writes `build/` into the folder you are in. Run xmake from the project folder. A project nested in another xmake project needs `xmake -P .` from its own folder.
 
 ## Targets
@@ -53,7 +53,7 @@ Set the values with `set_values` (one), or `add_values` (several). Their meaning
 
 - `xmake l -P . <script>.lua` runs a Lua script in the project. A script that calls xmake passes the task first: `xmake where -P DIR <package>`.
 - `import("revenant.<module>")` imports a toolchain module. Modules are not for app code.
-- Use `os.iorunv` or `os.execv` for a program, and check exit statuses; a silent failure is a refusal (REVIEW-3 (../../app-review/rules.md)).
+- Use `os.iorunv` or `os.execv` for a program, and check exit statuses; a silent failure is a refusal (REVIEW-3 (app-review)).
 
 ## Options
 

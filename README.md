@@ -26,11 +26,11 @@ Then start in an empty directory and describe the app. The first step is an inte
 | 7. Deliver | `app-device`, `app-package` | installed on the user's device, or published in their repository |
 | Any time before a step is recorded | `app-review` | self-review: clean, or limits written down |
 
-Each skill is a procedure. The requirements it follows are in its `rules.md`, and each skill cites them by id.
+Each skill is a procedure. Its requirements are in a `## Rules` section at the end of its `SKILL.md`, and the procedure cites them by id.
 
 ## Rules
 
-Each skill owns a `rules.md` with the requirements of its area. Each article has an id, `AREA-n`, and the skills cite the ids and link the file. The rules travel with the plugin: installing it is enough, nothing is copied.
+Each article has an id, `AREA-n`. A skill cites its own rules by bare id, and a citation of another skill's rule names that skill, for example `BUILD-4 (app-build)`. The rules travel with the plugin: installing it is enough, nothing is copied.
 
 Keywords follow RFC 2119. Ids are never reused.
 

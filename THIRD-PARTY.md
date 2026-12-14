@@ -16,4 +16,4 @@ The plugin is MIT-licensed (`LICENSE`). The parts below derive from other projec
 
 ## The plugin's own material
 
-The rules in each skill's `rules.md`, the procedures of the skills and this notice are MIT, Copyright (c) 2026 kern0x1b (see `LICENSE`).
+The rules in each skill's `## Rules` section, the procedures of the skills and this notice are MIT, Copyright (c) 2026 kern0x1b (see `LICENSE`).

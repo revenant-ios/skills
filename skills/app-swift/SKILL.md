@@ -38,7 +38,7 @@ For Embedded Swift, replace the two requires with `add_requires("revenant@swift-
 
 ## 3. Runtime packages on the device
 
-The Debian packages `swift-runtime` and `libcxx` install the runtime and libc++ as system libraries of the device. The app's package depends on them at their exact versions, and the app does not carry them in its bundle (SWIFT-3 (app-swift), PKG-2 (app-package)). Every package loaded into one process must link the same runtime; `xmake device runtimes` lists which one each installed package links.
+The Debian packages `swift-runtime` and `libcxx` (libc++ 21.1.6) install the runtime and libc++ as system libraries of the device, from revenant's .deb. The app's package depends on them at their exact versions, and the app does not carry them in its bundle (SWIFT-3 (app-swift), PKG-2 (app-package)). Every package loaded into one process must link the same runtime; `xmake device runtimes` lists which one each installed package links.
 
 ## 4. Availability
 

@@ -55,17 +55,20 @@ set_project("<package name>")
 set_version("1.0.0")
 set_policy("package.requires_lock", true)
 
-add_repositories("revenant https://github.com/revenant-ios/revenant.git <commit of the addon version>")
-add_addons("revenant v<addon version>")
+local REVENANT_PATH = "<absolute path of the revenant checkout, recorded in PROJECT.md>"
+add_repositories("revenant " .. REVENANT_PATH)
 set_config("apple_minimum", "<lowest release from PROJECT.md>")
-includes("@addon/revenant/apple-ios")
+includes(path.join(REVENANT_PATH, "toolchain"))
+includes(path.join(REVENANT_PATH, "toolchain", "includes", "apple-ios"))
 on_config(function () import("revenant.binding", {anonymous = true}).check() end)
 
 set_defaultplat("iphoneos")
 set_defaultarchs("iphoneos|<architecture>")
 ```
 
-The addon version is one listed in `addons/r/revenant/xmake.lua` of the revenant repository (newest at this writing: v0.8.18). The repository has no git tags, so the commit that version names is the pin. Set `apple_minimum` before the include. Pin the addon version, never `main` or `latest` (BUILD-3 (app-build)). Commit the two locks the build writes (BUILD-4 (app-build)).
+The toolchain comes from a revenant checkout today, and the checkout's commit goes into `PROJECT.md` (BUILD-3 (app-build)). The released addon does not install the current toolchain: the `v0.8.x` addons in `addons/r/revenant/xmake.lua` of the repository are not used. Set `apple_minimum` before the includes. Commit the two locks the build writes (BUILD-4 (app-build)).
+
+The planned pin, once the toolchain repository has a tag, replaces the checkout with `add_repositories("revenant https://github.com/revenant-ios/toolchain.git toolchain-repo-<X>")`, `add_addons("revenant v<X>")` and `includes("@addon/revenant/revenant", "@addon/revenant/apple-ios")`. No such tag exists yet.
 
 ## 6. Write the app target
 

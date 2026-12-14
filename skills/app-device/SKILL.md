@@ -38,6 +38,8 @@ xmake device run "uname -m"              # the model identifier; it must be the 
 
 Over USB the toolchain starts the tunnel itself when `iproxy` (from Homebrew's `libimobiledevice`) is installed. Compare the model and the release against `PROJECT.md` before anything is installed.
 
+`xmake device` takes install, uninstall, runtimes, log, run, where or list. There is no claim or release action: the device is not reserved, and nothing is handed back.
+
 ## 3. Install
 
 ```

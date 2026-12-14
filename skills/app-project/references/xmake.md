@@ -45,6 +45,7 @@ Set the values with `set_values` (one), or `add_values` (several). Their meaning
       add_packages("backports")
   ```
 
+- Backports and SwiftUI take their SDK from `add_requireconfs("<name>", {configs = {apple_sdk = "26.2"}})`, which the project writes itself, as the root xmake.lua does for its wrappers.
 - `add_requires("revenant@<name>", {alias = "<name>"})` names each package the project uses. With `set_policy("package.requires_lock", true)`, the resolved packages are written to `xmake-requires.lock`.
 - `xmake where <package>` prints the folder a package is installed in.
 - `xmake show -t <target>` prints a target's rules, flags and files. Use it to check a target before building.

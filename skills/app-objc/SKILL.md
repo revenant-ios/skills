@@ -85,7 +85,7 @@ Library names, by framework:
 | UserNotificationsUI | `UserNotificationsUIBackports` |
 | CloudKit | `CloudKitBackports` |
 
-A library brings the libraries it uses. `add_packages("backports")` binds the app at link. The package that installs the libraries on the device is written by `xmake deb` and is a `Depends` of the app's package (PKG-2 (app-package)). IOS-10 (app-build) applies: the device must load the library.
+The toolchain attaches no Backports on its own: the app requires them and binds them, and sets their SDK as the root xmake.lua does for its wrappers, with `add_requireconfs("backports", {configs = {apple_sdk = "26.2"}})`. A library brings the libraries it uses. `add_packages("backports")` binds the app at link. The package that installs the libraries on the device is written by `xmake deb` and is a `Depends` of the app's package (PKG-2 (app-package)). IOS-10 (app-build) applies: the device must load the library.
 
 A selector that no class of the release implements is reported by the import check. A call to it stays safe only behind a guard (IOS-6 (app-build)).
 

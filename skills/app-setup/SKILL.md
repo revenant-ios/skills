@@ -55,7 +55,7 @@ The import check reads the release's libraries from the firmware package that co
 
 ## 6. Record
 
-In `PROJECT.md` under `## Progress`: the xmake version, the addon version the pin names, the configure exit status and the firmware line. Then follow `app-project` for the code, or `app-build` if code exists.
+In `PROJECT.md` under `## Progress`: the xmake version, the toolchain pin (checkout commit, or the addon version once tagged), the configure exit status and the firmware line. Then follow `app-project` for the code, or `app-build` if code exists.
 
 ## Traps
 

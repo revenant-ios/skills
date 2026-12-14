@@ -89,17 +89,17 @@ Every `xmake` command run by an agent or a script MUST pass `-y` and read stdin 
 
 A build is green only when its log holds the xmake line `build ok` and the line `imports:` that the import check prints. The log MUST be read with `-v`, because xmake shows only the first warning without it.
 
-### BUILD-3 — Pin a released version
+### BUILD-3 — Pin the toolchain
 
-The project MUST pin the toolchain to a released version of the addon (`add_addons("revenant vX")`) and to the repository commit that version names. The project MUST NOT pin `main` or `latest`. Why: a branch is resolved once against xmake's own clone and is not pulled again.
+Until the toolchain repository has a tag, the project MUST take the toolchain from a revenant checkout (`add_repositories("revenant <path>")`) and MUST record that checkout's commit in `PROJECT.md`. The released `v0.8.x` addons do not install the current toolchain, so the project MUST NOT build with them. Once the toolchain repository is tagged, the project pins `add_addons("revenant vX")` with `toolchain-repo-X` as its repository. The project MUST NOT pin `main` or `latest`. Why: a branch is resolved once against xmake's own clone and is not pulled again.
 
 ### BUILD-4 — Lock files
 
 The project MUST commit `xmake.lua`, `xmake-requires.lock` and `xmake-addons.lock`, and MUST keep `build/` and `.xmake/` out of git.
 
-### BUILD-5 — The addon in use
+### BUILD-5 — The toolchain in use
 
-Before a build, the project MUST check that the addon xmake uses is the one `xmake-addons.lock` names. If the lock names another version, the build does not use the pinned toolchain: the agent MUST stop and tell the user, and MUST NOT edit the lock by hand.
+Before a build, the project MUST check that the toolchain xmake uses is the one `PROJECT.md` records: the checkout commit, or the addon that `xmake-addons.lock` names once it is tagged. If they differ, the agent MUST stop and tell the user, and MUST NOT edit the lock by hand.
 
 ### BUILD-6 — No second package cache
 

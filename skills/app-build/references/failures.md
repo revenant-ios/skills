@@ -22,7 +22,7 @@ Printed as a warning, not a refusal, that the image sends a selector no class of
 
 ## Firmware libraries are missing
 
-The import check stops and says there are no libraries of the release at a path. Configure again (`xmake f -y`) so the firmware package installs. The message's hint to run a fetch subcommand is out of date: the current `xmake firmware` takes `classes` and `extract` only. If configure does not install the firmware, the release has no pin: see IOS-2 (app-build).
+The import check stops and says there are no libraries of the release at a path. Configure again (`xmake f -y`) so the iphoneos-firmware package installs; `xmake firmware` takes `classes` and `extract` only. If configure does not install the firmware, the release has no pin: see IOS-2 (app-build).
 
 ## The minimum was raised
 
@@ -32,9 +32,13 @@ Printed when an object records a later release than the target builds for: the l
 
 A process dies with this before its own code runs. The binary was not built by the toolchain's rules. Rebuild it as a target with `revenant::app` or `revenant::daemon`, with the same flags as the app (BUILD-8 (app-build)).
 
-## The addon in use is not the pinned one
+## The toolchain in use is not the pinned one
 
-`xmake-addons.lock` names another version, or a different version is installed. Stop and tell the user; the lock stays as it is (BUILD-5 (app-build)).
+The checkout commit or `xmake-addons.lock` names another toolchain than `PROJECT.md` records. Stop and tell the user; the lock stays as it is (BUILD-5 (app-build)).
+
+## A toolchain package has no install folder
+
+Printed by configure when a package's install folder is missing or empty, or its binary is gone: the shared package folder holds a stale or half-written install, usually from an interrupted install. Install the requirement again with `xmake require -y <pkg>`, then configure again. Never copy files into the folder by hand (REVIEW-9 (app-review), BUILD-6 (app-build)).
 
 ## A prompt waits for an answer
 

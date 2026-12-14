@@ -1,0 +1,118 @@
+---
+name: app-project
+description: Use when starting an app for old iOS in an empty directory or adding its xmake.lua and Info.plist: interview the user about the app and its releases, record the decisions in PROJECT.md, then write the toolchain pin, the app target, Info.plist and icons.
+---
+
+# Interview, then the project
+
+Nothing is created before the interview ends. Its output is `PROJECT.md`, which every later step reads. The xmake reference (basics, rule values, packages, scripts) is in `references/xmake.md`.
+
+## 1. Look before asking
+
+- If `PROJECT.md` exists, this is a resumed interview: read it and ask only what it leaves open.
+- If `answers.md` exists, read it in full and match each answer to a question below.
+- Facts are looked up, not asked: the host (`uname -sm`, `sw_vers`, `xcode-select -p`, `brew`), free disk (`df -h ~`), and what the toolchain supports (IOS-1, IOS-2 (../../rules/ios.md)). The user answers decisions only.
+
+## 2. Rounds
+
+Ask every question whose prerequisites are settled in one round. Number them Q1, Q2 and so on across the whole interview. Each question states what depends on it, lists the options, and gives a recommended answer with a one-line reason. Recompute the open questions after each round and ask again until none is open.
+
+## 3. The questions
+
+1. **Purpose.** What the app does in one sentence; each screen in one line; the data it keeps; whether it uses the network. Recommend the smallest first version that is still the app asked for.
+2. **Lowest release** (`apple_minimum`). Recommend the lowest release the purpose needs. A Swift app needs 6.0 or later (SWIFT-4 (../../rules/swift.md)).
+3. **Releases to check.** Say which releases the emulator boots and which need a device. Never promise a check the toolchain cannot run (IOS-2 (../../rules/ios.md)).
+4. **Devices.** By model identifier: iPhone 3GS `iPhone2,1`, 4 `iPhone3,1`, 4S `iPhone4,1`, iPad 2 `iPad2,1`, iPod touch 4 `iPod4,1`. Ask whether the user has a jailbroken device and which.
+5. **Architecture.** armv7 covers every device from the 3GS on. Ask for armv6 or armv7s only when a device needs it (see `references/xmake.md`).
+6. **Language.** Objective-C, or Swift for a minimum of 6.0 or later. Swift choices, SwiftUI and Combine are in `app-swift`.
+7. **Frameworks and APIs.** For each API newer than the lowest release, decide a backport, the release's older API, or a guard (IOS-5 (../../rules/ios.md)).
+8. **Identity.** Display name; bundle identifier (reverse DNS, in the user's own domain); version; the package name, which is usually the bundle identifier; the maintainer as `Name <email>`; the icon, which is the user's PNG or one drawn for this app, never Apple's.
+9. **Publishing.** The `.deb` only, installed on the user's device, or the user's own Cydia repository, and where it is hosted.
+
+When the list is complete, show it as one list and ask the user to confirm. Corrections reopen the questions that depend on them.
+
+## 4. Write PROJECT.md
+
+Write it at the project root, in the user's words where they gave them:
+
+- `## App`: purpose, screens, data, network.
+- `## Target`: `apple_minimum`, releases to check, devices, architectures.
+- `## Code`: language, interface, frameworks, backports (each with the API that needs it).
+- `## Identity`: name, bundle identifier, version, package name, maintainer, icon.
+- `## Publishing`.
+- `## Progress`: one line per step, filled with evidence by each later skill.
+- `## Limits`: empty at first; every step writes what the toolchain cannot do here (REVIEW-5 (../../rules/review.md)).
+
+If nobody can answer, write the open questions with your recommendations under `## Open questions` and create nothing else.
+
+## 5. Write xmake.lua
+
+Write the file yourself, one decision per line, in this order:
+
+```lua
+set_project("<package name>")
+set_version("1.0.0")
+set_policy("package.requires_lock", true)
+
+add_repositories("revenant https://github.com/revenant-ios/revenant.git <commit of the addon version>")
+add_addons("revenant v<addon version>")
+set_config("apple_minimum", "<lowest release from PROJECT.md>")
+includes("@addon/revenant/apple-ios")
+on_config(function () import("revenant.binding", {anonymous = true}).check() end)
+
+set_defaultplat("iphoneos")
+set_defaultarchs("iphoneos|<architecture>")
+```
+
+The addon version is one of those in `addons/r/revenant/xmake.lua` of the revenant repository; the newest listed at this writing is v0.8.18. The repository publishes no git tags, so the commit that version names is the pin (BUILD-3 (../../rules/build.md)). `set_config("apple_minimum")` MUST come before the include. Never use `main` or `latest` (BUILD-3 (../../rules/build.md)). Commit the two locks the build writes (BUILD-4 (../../rules/build.md)).
+
+## 6. Write the app target
+
+```lua
+target("<Name>")
+    add_rules("revenant::app")
+    add_files("src/*.m")
+    add_frameworks("UIKit", "Foundation", "CoreGraphics")
+    add_mflags("-fobjc-arc")
+    add_ldflags("-fobjc-arc")
+    set_values("app.plist-file", "Info.plist")
+    set_values("app.resources", "resources")
+```
+
+The ARC flags on both compile and link are required (OBJC-1 (../../rules/objc.md)). The target name is the executable's and the bundle's name. Add `apple.architectures` only for a universal app, and then check the release each slice runs on (`references/xmake.md`).
+
+## 7. Write Info.plist
+
+Write it by hand as an XML property list:
+
+- `CFBundleIdentifier`: required. The toolchain does not derive it (BUILD-9 (../../rules/build.md)).
+- `CFBundlePackageType` = `APPL`; `UIDeviceFamily` with `1` for iPhone and `2` for iPad; `UIRequiredDeviceCapabilities` with `armv7`.
+- `CFBundleDisplayName` if it differs from the target name; the icon and launch-image names; the orientations.
+- Leave `MinimumOSVersion`, the version keys and the executable name to the toolchain, unless the target is universal.
+
+`plutil -lint Info.plist` must print `OK`.
+
+## 8. Icons and launch images
+
+There is no asset catalog compiler: icons and launch images are PNG files in `resources/`. Sizes: `Icon.png` 57x57, `Icon@2x.png` 114x114, `Icon-72.png` 72x72, `Icon-72@2x.png` 144x144, `Default.png` 320x480, `Default@2x.png` 640x960, `Default-568h@2x.png` 640x1136. Resize with `sips -z <h> <w> <in> --out <out>`, and check with `file resources/*.png`.
+
+## 9. Check the configure
+
+```
+xmake f -y > .logs/configure.log 2>&1 && xmake show -t <Name> > .logs/show.log
+```
+
+`xmake show` must list `revenant::app` among the rules and `-fobjc-arc` under both flag lists. Refusals at this step name the missing `apple_minimum`, the missing include, or a release and architecture pair that no device runs; fix the file or return to the interview.
+
+## 10. Record
+
+In `PROJECT.md` under `## Progress`: the target, the releases and architectures, `plutil -lint`, the `xmake show` line. Then `app-objc` or `app-swift` for the code.
+
+## Traps
+
+- `-fobjc-arc` only on compile: the link must carry it too.
+- A storyboard, nib or `.xcassets` in the project: nothing compiles them.
+- An Xcode `Info.plist` with `$(PRODUCT_BUNDLE_IDENTIFIER)`: write literal values.
+- An interview answer that the stack cannot meet: ask again, do not pick another pair silently.
+
+The interview approach is adapted from the grilling and grill-me skills of mattpocock/skills (MIT); see THIRD-PARTY.md.

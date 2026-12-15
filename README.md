@@ -47,7 +47,7 @@ Keywords follow RFC 2119. Ids are never reused.
 ## Requirements of the platform
 
 - A Mac for building. The emulator runs on macOS arm64 only.
-- Until the toolchain repository is tagged, a project takes the toolchain from a revenant checkout; the released addons `v0.8.x` do not install the current toolchain.
+- A project takes the toolchain as an xmake addon pinned by commit from `revenant-ios/toolchain`, with the packages of the toolchain and of revenant named by the locks the build writes.
 - The toolchain's first configure downloads the toolchain's packages and the firmware of each pinned release from Apple's servers. Nothing of Apple's is kept in a project.
 - A real jailbroken device is needed for anything the emulator does not cover: keyboard, camera, location, radio, audio.
 

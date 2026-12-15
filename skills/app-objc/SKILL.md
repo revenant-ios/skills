@@ -63,7 +63,7 @@ target("App")
     add_values("apple.compat", "clock_gettime", "dispatch_get_global_queue")
 ```
 
-Without `alias`, configure fails with a message that the package is not named. The name list is in `toolchain/modules/revenant/apple/compat.lua` of the checkout; a name it does not list is an error.
+Without `alias`, configure fails with a message that the package is not named. The name list is in `toolchain:modules/revenant/apple/compat.lua` (revenant-ios/toolchain, at the pinned commit); a name it does not list is an error.
 
 ## 5. Backports
 

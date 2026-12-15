@@ -22,7 +22,7 @@ Printed as a warning, not a refusal, that the image sends a selector no class of
 
 ## Firmware libraries are missing
 
-The import check stops and says there are no libraries of the release at a path. Configure again (`xmake f -y`) so the iphoneos-firmware package installs; `xmake firmware` takes `classes` and `extract` only. If configure does not install the firmware, the release has no pin: see IOS-2 (app-build).
+The import check stops and says there are no libraries of the release at a path. Configure again (`xmake f -y`) so the toolchain's `iphoneos-firmware` package installs; `xmake firmware` takes `classes` and `extract` only. If configure does not install the firmware, the release has no pin: see IOS-2 (app-build).
 
 ## The minimum was raised
 
@@ -34,7 +34,7 @@ A process dies with this before its own code runs. The binary was not built by t
 
 ## The toolchain in use is not the pinned one
 
-The checkout commit or `xmake-addons.lock` names another toolchain than `PROJECT.md` records. Stop and tell the user; the lock stays as it is (BUILD-5 (app-build)).
+`xmake-addons.lock` names another toolchain than `PROJECT.md` records. Stop and tell the user; the lock stays as it is (BUILD-5 (app-build)).
 
 ## A toolchain package has no install folder
 

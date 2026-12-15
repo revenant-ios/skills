@@ -91,15 +91,15 @@ A build is green only when its log holds the xmake line `build ok` and the line 
 
 ### BUILD-3 — Pin the toolchain
 
-Until the toolchain repository has a tag, the project MUST take the toolchain from a revenant checkout (`add_repositories("revenant <path>")`) and MUST record that checkout's commit in `PROJECT.md`. The released `v0.8.x` addons do not install the current toolchain, so the project MUST NOT build with them. Once the toolchain repository is tagged, the project pins `add_addons("revenant vX")` with `toolchain-repo-X` as its repository. The project MUST NOT pin `main` or `latest`. Why: a branch is resolved once against xmake's own clone and is not pulled again.
+The project MUST take the toolchain as `add_addons("toolchain <commit>")` with the index `toolchain-index` on the toolchain repository's `main`, and MUST record that commit in `PROJECT.md`. The project MUST pin a commit, never `latest`. Why: the commit is what `xmake-addons.lock` records, and a branch name alone is not pinned.
 
 ### BUILD-4 — Lock files
 
-The project MUST commit `xmake.lua`, `xmake-requires.lock` and `xmake-addons.lock`, and MUST keep `build/` and `.xmake/` out of git.
+The project MUST commit `xmake.lua`, `xmake-requires.lock` and `xmake-addons.lock`, and MUST keep `build/` and `.xmake/` out of git. Both locks are written by xmake, never by hand. Before committing `xmake-requires.lock`, the agent MUST check that it has no path of this machine: an entry for a `toolchain@` package records the installed addon's directory as its url, so a lock that names one MUST NOT be committed; the agent MUST stop and tell the user.
 
 ### BUILD-5 — The toolchain in use
 
-Before a build, the project MUST check that the toolchain xmake uses is the one `PROJECT.md` records: the checkout commit, or the addon that `xmake-addons.lock` names once it is tagged. If they differ, the agent MUST stop and tell the user, and MUST NOT edit the lock by hand.
+Before a build, the project MUST check that the toolchain xmake uses is the one `PROJECT.md` records: the commit `xmake-addons.lock` names. If they differ, the agent MUST stop and tell the user, and MUST NOT edit the lock by hand.
 
 ### BUILD-6 — No second package cache
 

@@ -57,7 +57,7 @@ xmake emulate install > .logs/emulate-install.log 2>&1
 xmake emulate run /private/var/revenant/libexec/probe-parse > .logs/probe-6.1.3.log 2>&1; echo "exit $?"
 ```
 
-`--emulate_firmware` takes `release+device`. Without it the firmware pinned for the architecture and `apple_minimum` is booted. The project includes the emulator with `includes("@addon/revenant/emulate")` after the apple-ios include. The verdict is the last line of the run:
+`--emulate_firmware` takes `release+device`. Without it the firmware pinned for the architecture and `apple_minimum` is booted. The project includes the emulator with `includes("@addon/toolchain/emulate")` after the apple-ios include. The verdict is the last line of the run:
 
 | Verdict | Meaning |
 | --- | --- |
